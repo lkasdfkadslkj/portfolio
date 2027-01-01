@@ -1,8 +1,8 @@
 ---
 category: side
-order: 1
+order:
 title: (이곳에 취미·관심사 프로젝트 제목을 적습니다)
-year: 2026
+year: 2026.08 - 2026.09
 tags: CLI, Markdown
 summary: (이곳에 우측 Side / Lab 목록에 표시될 한 줄 설명을 적습니다.)
 externalUrl:

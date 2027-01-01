@@ -1,8 +1,8 @@
 ---
 category: security
-order: 1
+order:
 title: (이곳에 정보보안 프로젝트 제목을 적습니다)
-year: 2026-2027
+year: 2026.11 - 2027.01
 tags: ASM, SBOM, Spring Boot, React
 summary: (이곳에 프로젝트의 핵심 해결 과제와 요약을 2줄 내외로 적습니다.)
 primaryLinkLabel: 실제 점검 결과 (/asm/)

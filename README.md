@@ -13,6 +13,7 @@
 2. **프로젝트 추가하기**:
    - `src/templates/project-security.md`(정보보안 메인) 또는 `src/templates/project-side.md`(우측 `Side / Lab`)를 `src/projects/<영문-슬러그>.md`로 복사합니다.
    - `draft: true` 줄을 지우거나 `false`로 바꾸면 빌드 시 목록과 상세 페이지가 자동 생성됩니다.
+   - 정렬: `order`를 비워 두면 `year`에 적은 기간(`2026.11 - 2027.01`, `2026.12 - 현재`, `2026-03 ~ 2026-06` 등)의 끝 연·월 최신순(진행 중 최상단)으로 자동 정렬됩니다. 순서를 직접 고정하고 싶은 프로젝트에만 `order: 1`처럼 숫자를 적습니다.
    - 취미 프로젝트에 `externalUrl`을 적으면 상세 페이지 대신 해당 주소로 바로 이동합니다.
 3. **블로그 글 추가하기**:
    - `src/templates/post.md`를 `src/posts/<영문-슬러그>.md`로 복사하고 `draft: true`를 지웁니다.

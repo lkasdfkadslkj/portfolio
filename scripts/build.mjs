@@ -400,12 +400,42 @@ function renderHubPage(site) {
   })
 }
 
+function parseOrder(raw) {
+  const text = String(raw ?? '').trim()
+  if (!text) return Number.POSITIVE_INFINITY
+  const n = Number(text)
+  return Number.isFinite(n) ? n : Number.POSITIVE_INFINITY
+}
+
+/**
+ * 개발 기간 문자열(예: "2026.11 - 2027.01", "2026-03 ~ 2026-06", "2026.12 - 현재", "2026")에서
+ * 시작·끝 연·월(YYYYMM)을 추출한다. 진행 중인 항목은 최상단(999912)으로 둔다.
+ */
+function parsePeriod(raw) {
+  const text = String(raw ?? '').trim()
+  const points = []
+  for (const m of text.matchAll(/\b((?:19|20)\d{2})(?:[./-](1[0-2]|0?[1-9])(?![0-9]))?/g)) {
+    const year = Number(m[1])
+    const month = m[2] ? Number(m[2]) : 0
+    points.push(year * 100 + month)
+  }
+  const ongoing = /(현재|진행\s*중|present|ongoing|[-~]\s*$)/i.test(text)
+  const start = points[0] ?? 0
+  const end = ongoing ? 999912 : (points[points.length - 1] ?? 0)
+  return { start, end }
+}
+
 function sortProjects(list) {
   return [...list].sort((a, b) => {
-    const oa = Number(a.meta.order || 999)
-    const ob = Number(b.meta.order || 999)
+    const oa = parseOrder(a.meta.order)
+    const ob = parseOrder(b.meta.order)
     if (oa !== ob) return oa - ob
-    return String(b.meta.year || '').localeCompare(String(a.meta.year || ''))
+
+    const pa = parsePeriod(a.meta.year)
+    const pb = parsePeriod(b.meta.year)
+    if (pa.end !== pb.end) return pb.end - pa.end
+    if (pa.start !== pb.start) return pb.start - pa.start
+    return String(a.meta.title || a.slug).localeCompare(String(b.meta.title || b.slug), 'ko')
   })
 }
 
