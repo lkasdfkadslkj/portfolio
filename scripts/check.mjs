@@ -129,6 +129,11 @@ for (const { rel, full } of files) {
   if (html.includes('(이곳에')) {
     errors.push(`채우지 않은 안내 문구 "(이곳에 ...)" 발견: ${rel}`)
   }
+
+  // 5. 로컬 전용 편집기 코드가 배포 파일에 섞이지 않았는지 확인
+  if (html.includes('__local_editor') || html.includes('__local_api')) {
+    errors.push(`로컬 전용 편집기 코드가 배포 파일에 포함됨: ${rel}`)
+  }
 }
 
 // 5. 서버 fetch.py check() 실제 호출 (인접한 asm-sbom 저장소가 있을 때)

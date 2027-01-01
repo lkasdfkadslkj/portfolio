@@ -33,9 +33,11 @@ node scripts/build.mjs
 # 2. 서버 파일 규칙(확장자·크기·개수) · CSP · 동선 분리 검사
 node scripts/check.mjs
 
-# 3. 실제 서버와 동일한 CSP 헤더로 로컬 미리보기
+# 3. 실제 서버와 동일한 CSP 헤더로 로컬 미리보기 (로컬 전용 웹 편집기 포함)
 #    입구/포트폴리오: http://127.0.0.1:15201/  (/portfolio/)
 #    블로그:          http://127.0.0.1:15202/
+#    화면 오른쪽 아래 "로컬 편집" 버튼으로 원본 .md / site.json을 바로 고치고 저장(Cmd+S)할 수 있습니다.
+#    편집기 코드는 www/ · blog/ 배포 폴더에 전혀 포함되지 않습니다.
 node scripts/preview.mjs
 ```
 
