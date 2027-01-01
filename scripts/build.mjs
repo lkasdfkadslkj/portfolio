@@ -487,6 +487,16 @@ ${specs.map(([k, v]) => `                <div class="mini-spec-row"><dt>${escape
         : ''
 
     const actions = [`<a class="btn btn-solid" href="${detailHref}">상세 보기 →</a>`]
+    const svcUrl = safeUrl(p.meta.serviceUrl)
+    if (svcUrl) {
+      const ext = /^https?:\/\//i.test(svcUrl) ? ' target="_blank" rel="noopener"' : ''
+      actions.push(`<a class="btn" href="${escapeHtml(svcUrl)}"${ext}>${escapeHtml(p.meta.serviceLabel || '서비스 바로가기')} ↗</a>`)
+    }
+    const relUrl = safeUrl(p.meta.releaseUrl)
+    if (relUrl) {
+      const ext = /^https?:\/\//i.test(relUrl) ? ' target="_blank" rel="noopener"' : ''
+      actions.push(`<a class="btn" href="${escapeHtml(relUrl)}"${ext}>${escapeHtml(p.meta.releaseLabel || '릴리즈 다운로드')} ↓</a>`)
+    }
     const pUrl = safeUrl(p.meta.primaryLinkUrl)
     if (pUrl && p.meta.primaryLinkLabel) {
       const ext = /^https?:\/\//i.test(pUrl) ? ' target="_blank" rel="noopener"' : ''
@@ -496,6 +506,10 @@ ${specs.map(([k, v]) => `                <div class="mini-spec-row"><dt>${escape
     if (sUrl && p.meta.secondaryLinkLabel) {
       const ext = /^https?:\/\//i.test(sUrl) ? ' target="_blank" rel="noopener"' : ''
       actions.push(`<a class="ext-link" href="${escapeHtml(sUrl)}"${ext}>${escapeHtml(p.meta.secondaryLinkLabel)} ↗</a>`)
+    }
+    const rUrl = safeUrl(p.meta.repoUrl)
+    if (rUrl) {
+      actions.push(`<a class="ext-link" href="${escapeHtml(rUrl)}" target="_blank" rel="noopener">GitHub ↗</a>`)
     }
 
     return `          <article class="sec-item" id="proj-${escapeHtml(p.slug)}">
@@ -590,20 +604,30 @@ function renderProjectDetailPage(site, project, indexLabel) {
   const isSide = project.meta.category === 'side'
   const categoryLabel = isSide ? 'SIDE / LAB' : 'SECURITY'
   const ctas = []
+  let hasSolid = false
+  const pushCta = (href, label, arrow, preferSolid = false) => {
+    const safe = safeUrl(href)
+    if (!safe) return
+    const ext = /^https?:\/\//i.test(safe) ? ' target="_blank" rel="noopener"' : ''
+    const cls = preferSolid && !hasSolid ? 'btn btn-solid' : 'btn'
+    if (cls.includes('btn-solid')) hasSolid = true
+    ctas.push(`<a class="${cls}" href="${escapeHtml(safe)}"${ext}>${escapeHtml(label)} ${arrow}</a>`)
+  }
 
-  const pUrl = safeUrl(project.meta.primaryLinkUrl)
-  if (pUrl && project.meta.primaryLinkLabel) {
-    const ext = /^https?:\/\//i.test(pUrl) ? ' target="_blank" rel="noopener"' : ''
-    ctas.push(`<a class="btn btn-solid" href="${escapeHtml(pUrl)}"${ext}>${escapeHtml(project.meta.primaryLinkLabel)} ↗</a>`)
+  if (project.meta.serviceUrl) {
+    pushCta(project.meta.serviceUrl, project.meta.serviceLabel || '서비스 바로가기', '↗', true)
   }
-  const sUrl = safeUrl(project.meta.secondaryLinkUrl)
-  if (sUrl && project.meta.secondaryLinkLabel) {
-    const ext = /^https?:\/\//i.test(sUrl) ? ' target="_blank" rel="noopener"' : ''
-    ctas.push(`<a class="btn" href="${escapeHtml(sUrl)}"${ext}>${escapeHtml(project.meta.secondaryLinkLabel)} ↗</a>`)
+  if (project.meta.primaryLinkUrl && project.meta.primaryLinkLabel) {
+    pushCta(project.meta.primaryLinkUrl, project.meta.primaryLinkLabel, '↗', true)
   }
-  const repoUrl = safeUrl(project.meta.repoUrl)
-  if (repoUrl) {
-    ctas.push(`<a class="btn" href="${escapeHtml(repoUrl)}" target="_blank" rel="noopener">GitHub ↗</a>`)
+  if (project.meta.releaseUrl) {
+    pushCta(project.meta.releaseUrl, project.meta.releaseLabel || '릴리즈 다운로드', '↓', true)
+  }
+  if (project.meta.secondaryLinkUrl && project.meta.secondaryLinkLabel) {
+    pushCta(project.meta.secondaryLinkUrl, project.meta.secondaryLinkLabel, '↗', false)
+  }
+  if (project.meta.repoUrl) {
+    pushCta(project.meta.repoUrl, 'GitHub', '↗', false)
   }
 
   const tocHtml =
