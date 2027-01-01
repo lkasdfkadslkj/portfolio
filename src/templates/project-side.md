@@ -2,13 +2,17 @@
 category: side
 order:
 title: (이곳에 취미·관심사 프로젝트 제목을 적습니다)
-year: 2026.08 - 2026.09
-tags: CLI, Markdown
+year: (이곳에 기간을 적습니다. 예: 2026.08 - 2026.09)
+tags: (이곳에 기술 이름을 쉼표로 나눠 적습니다)
 summary: (이곳에 우측 Side / Lab 목록에 표시될 한 줄 설명을 적습니다.)
 externalUrl:
-repoUrl: https://github.com/lkasdfkadslkj
+serviceUrl:
+serviceLabel:
+releaseUrl:
+releaseLabel:
+repoUrl:
 specRole: 개인 작업 (Side / Lab)
-specStack: Node.js · HTML · CSS
+specStack: (이곳에 구성 기술을 적습니다)
 draft: true
 ---
 

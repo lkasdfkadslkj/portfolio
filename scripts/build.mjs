@@ -14,6 +14,16 @@ const WWW = path.join(ROOT, 'www')
 const BLOG = path.join(ROOT, 'blog')
 
 const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
+const HEADING_RE = /^(#{1,6})\s+(.+)$/
+
+/** 앞부분(frontmatter)에 쓸 수 있는 설정 이름. 잘못 적은 이름을 조용히 넘기지 않는다. */
+const PROJECT_KEYS = new Set([
+  'category', 'order', 'title', 'shortTitle', 'year', 'tags', 'summary', 'externalUrl', 'repoUrl',
+  'serviceLabel', 'serviceUrl', 'releaseLabel', 'releaseUrl',
+  'primaryLinkLabel', 'primaryLinkUrl', 'secondaryLinkLabel', 'secondaryLinkUrl',
+  'specRole', 'specStack', 'specVerify', 'factTitle', 'factReal', 'factSample', 'draft',
+])
+const POST_KEYS = new Set(['title', 'date', 'topic', 'excerpt', 'draft'])
 
 function escapeHtml(text) {
   return String(text ?? '')
@@ -40,7 +50,7 @@ function safeUrl(raw) {
   return ''
 }
 
-function parseFrontmatter(raw, filePath) {
+function parseFrontmatter(raw, filePath, allowedKeys) {
   const normalized = raw.replace(/\r\n/g, '\n')
   if (!normalized.startsWith('---\n')) {
     throw new Error(`${filePath}: 상단에 --- frontmatter가 필요합니다.`)
@@ -56,10 +66,22 @@ function parseFrontmatter(raw, filePath) {
     const trimmed = line.trim()
     if (!trimmed || trimmed.startsWith('#')) continue
     const idx = line.indexOf(':')
-    if (idx === -1) continue
+    if (idx === -1) throw new Error(`${filePath}: "${trimmed}" 줄에 콜론(:)이 없습니다.`)
     const key = line.slice(0, idx).trim()
     const val = line.slice(idx + 1).trim()
+    if (!allowedKeys.has(key)) throw new Error(`${filePath}: "${key}"은(는) 쓸 수 없는 설정 이름입니다.`)
+    if (Object.hasOwn(meta, key)) throw new Error(`${filePath}: "${key}"이(가) 두 번 적혀 있습니다.`)
     meta[key] = val
+  }
+  // 초안이 실수로 공개되지 않게, 뜻이 분명하지 않은 값은 받지 않는다.
+  if (meta.draft !== undefined && !/^(true|false)$/i.test(meta.draft)) {
+    throw new Error(`${filePath}: draft에는 true나 false만 적을 수 있습니다(지금 값: "${meta.draft}").`)
+  }
+  // 쓸 수 없는 주소를 조용히 버리면 버튼이 없는 까닭을 알 수 없다.
+  for (const [key, value] of Object.entries(meta)) {
+    if (key.endsWith('Url') && value && !safeUrl(value)) {
+      throw new Error(`${filePath}: ${key}은(는) https:// 나 / 로 시작해야 합니다(지금 값: "${value}").`)
+    }
   }
   return { meta, body }
 }
@@ -71,8 +93,11 @@ function parseInline(text) {
     tokens.push(html)
     return key
   }
+  // 링크 글자 안의 코드처럼 조각 안에 든 조각까지 되돌린다.
+  const restore = (html) => html.replace(/\u0000(\d+)\u0000/g, (_, i) => restore(tokens[Number(i)]))
 
-  let out = escapeHtml(text)
+  // 여기서 한 번 이스케이프하므로 아래에서 꺼낸 주소와 글자는 다시 이스케이프하지 않는다.
+  let out = escapeHtml(String(text).replaceAll('\u0000', ''))
 
   // 인라인 코드 먼저 보호
   out = out.replace(/`([^`\n]+)`/g, (_, code) => stash(`<code>${code}</code>`))
@@ -81,7 +106,7 @@ function parseInline(text) {
   out = out.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, (_, alt, url) => {
     const safe = safeUrl(url)
     if (!safe) return alt
-    return stash(`<img src="${escapeHtml(safe)}" alt="${alt}" loading="lazy">`)
+    return stash(`<img src="${safe}" alt="${restore(alt).replace(/<[^>]*>/g, '')}" loading="lazy">`)
   })
 
   // 링크 [label](url)
@@ -90,14 +115,14 @@ function parseInline(text) {
     if (!safe) return label
     const external = /^https?:\/\//i.test(safe)
     const attrs = external ? ' target="_blank" rel="noopener"' : ''
-    return stash(`<a href="${escapeHtml(safe)}"${attrs}>${label}</a>`)
+    return stash(`<a href="${safe}"${attrs}>${label}</a>`)
   })
 
   // 굵게 / 기울임
   out = out.replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>')
   out = out.replace(/\*([^*\n]+)\*/g, '<em>$1</em>')
 
-  return out.replace(/\u0000(\d+)\u0000/g, (_, i) => tokens[Number(i)])
+  return restore(out)
 }
 
 function renderMarkdown(md) {
@@ -135,8 +160,8 @@ function renderMarkdown(md) {
       continue
     }
 
-    // 제목 (##, ###)
-    const heading = trimmed.match(/^(#{1,3})\s+(.+)$/)
+    // 제목 (####부터는 ###과 같게)
+    const heading = trimmed.match(HEADING_RE)
     if (heading) {
       const level = Math.max(2, Math.min(3, heading[1].length))
       const rawTitle = heading[2].trim()
@@ -212,13 +237,14 @@ function renderMarkdown(md) {
       continue
     }
 
-    // 일반 문단
-    const para = []
+    // 일반 문단. 첫 줄은 늘 가져가야 같은 줄을 끝없이 되풀이하지 않는다.
+    const para = [trimmed]
+    i += 1
     while (
       i < lines.length &&
       lines[i].trim() !== '' &&
       !lines[i].trim().startsWith('```') &&
-      !lines[i].trim().startsWith('#') &&
+      !HEADING_RE.test(lines[i].trim()) &&
       !lines[i].trim().startsWith('>') &&
       !/^[-*]\s+/.test(lines[i].trim()) &&
       !/^\d+\.\s+/.test(lines[i].trim()) &&
@@ -233,7 +259,7 @@ function renderMarkdown(md) {
   return { html: blocks.join('\n'), toc }
 }
 
-function readMarkdownDir(dir) {
+function readMarkdownDir(dir, allowedKeys, drafts) {
   if (!fs.existsSync(dir)) return []
   const files = fs
     .readdirSync(dir)
@@ -247,8 +273,11 @@ function readMarkdownDir(dir) {
       throw new Error(`${path.join(dir, name)}: 파일 이름은 영문 소문자·숫자·하이픈(-)만 사용할 수 있습니다.`)
     }
     const full = path.join(dir, name)
-    const { meta, body } = parseFrontmatter(fs.readFileSync(full, 'utf8'), full)
-    if (String(meta.draft).toLowerCase() === 'true') continue
+    const { meta, body } = parseFrontmatter(fs.readFileSync(full, 'utf8'), full, allowedKeys)
+    if (meta.draft?.toLowerCase() === 'true') {
+      drafts.push(path.relative(ROOT, full))
+      continue
+    }
     items.push({ slug, meta, body, ...renderMarkdown(body) })
   }
   return items
@@ -893,10 +922,11 @@ ${items}
 
 function build() {
   const site = JSON.parse(fs.readFileSync(path.join(SRC, 'site.json'), 'utf8'))
-  const allProjects = readMarkdownDir(path.join(SRC, 'projects'))
+  const drafts = []
+  const allProjects = readMarkdownDir(path.join(SRC, 'projects'), PROJECT_KEYS, drafts)
   const securityProjects = sortProjects(allProjects.filter((p) => (p.meta.category || 'security') !== 'side'))
   const sideProjects = sortProjects(allProjects.filter((p) => p.meta.category === 'side'))
-  const posts = readMarkdownDir(path.join(SRC, 'posts')).sort((a, b) =>
+  const posts = readMarkdownDir(path.join(SRC, 'posts'), POST_KEYS, drafts).sort((a, b) =>
     String(b.meta.date || '').localeCompare(String(a.meta.date || '')),
   )
 
@@ -947,6 +977,7 @@ function build() {
   console.log(
     `빌드 완료: 보안 프로젝트 ${securityProjects.length}건, 취미 프로젝트 ${sideProjects.length}건, 블로그 글 ${posts.length}건`,
   )
+  if (drafts.length > 0) console.log(`초안이라 뺀 파일: ${drafts.join(', ')}`)
 }
 
 build()

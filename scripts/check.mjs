@@ -99,7 +99,9 @@ for (const { rel, full } of files) {
   if (/<script(?![^>]*\bsrc=)[^>]*>/i.test(html)) {
     errors.push(`CSP 위반(인라인 <script>): ${rel}`)
   }
-  if (/\son[a-z]+\s*=/i.test(html)) {
+  // 글에 적은 예시 코드나 속성의 값이 아니라 실제 태그의 속성 이름만 본다.
+  const tags = [...html.matchAll(/<[a-z](?:"[^"]*"|'[^']*'|[^'">])*>/gi)].map(([tag]) => tag.replace(/"[^"]*"|'[^']*'/g, '""'))
+  if (tags.some((tag) => /[\s/"]on[a-z]+\s*=/i.test(tag))) {
     errors.push(`CSP 위반(인라인 이벤트 핸들러): ${rel}`)
   }
   for (const m of html.matchAll(/<(?:link|script|img)\b[^>]*\b(?:href|src)=["'](https?:\/\/|\/\/)[^"']+["']/gi)) {
@@ -122,9 +124,14 @@ for (const { rel, full } of files) {
   if (/[—–]/.test(html)) {
     errors.push(`긴 대시(—/–) 사용 발견: ${rel}`)
   }
+
+  // 4. 서식의 안내 문구를 채우지 않은 글
+  if (html.includes('(이곳에')) {
+    errors.push(`채우지 않은 안내 문구 "(이곳에 ...)" 발견: ${rel}`)
+  }
 }
 
-// 4. 서버 fetch.py check() 실제 호출 (인접한 asm-sbom 저장소가 있을 때)
+// 5. 서버 fetch.py check() 실제 호출 (인접한 asm-sbom 저장소가 있을 때)
 const fetchPy = path.resolve(ROOT, '../asm-sbom/server/files/opt/site/fetch.py')
 if (fs.existsSync(fetchPy)) {
   const treeLines = files
