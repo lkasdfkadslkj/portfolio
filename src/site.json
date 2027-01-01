@@ -1,0 +1,37 @@
+{
+  "author": "한재경",
+  "authorEn": "Jaekyeong Han",
+  "copyright": "© 2027 한재경",
+  "links": {
+    "github": "https://github.com/lkasdfkadslkj",
+    "email": "hanjaekyung56@gmail.com"
+  },
+  "hub": {
+    "title": "한재경 (Jaekyeong Han)",
+    "headline": "",
+    "subtext": "",
+    "portfolioDesc": "",
+    "blogDesc": ""
+  },
+  "portfolio": {
+    "title": "포트폴리오 - 한재경",
+    "headline": "",
+    "subtext": "",
+    "securityHeading": "Security Projects",
+    "securitySub": "정보보안 메인",
+    "securityEmptyTitle": "등록된 정보보안 프로젝트가 아직 없습니다.",
+    "securityEmptyDesc": "",
+    "sideHeading": "Side / Lab",
+    "sideDesc": "",
+    "sideEmptyDesc": "아직 등록된 작업이 없습니다."
+  },
+  "blog": {
+    "title": "블로그 - 한재경",
+    "brandName": "한재경의 블로그",
+    "heading": "글 목록",
+    "subtext": "",
+    "emptyTitle": "작성된 글이 아직 없습니다.",
+    "emptyDesc": "",
+    "rssDescription": "한재경의 블로그"
+  }
+}
