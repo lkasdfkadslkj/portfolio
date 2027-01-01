@@ -1,12 +1,49 @@
 <!doctype html>
 <html lang="ko">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>블로그 - 한재경</title>
-<link rel="stylesheet" href="/style.css">
-<h1>블로그</h1>
-<ul>
-<li><a href="/posts/first.html">첫 글</a></li>
-</ul>
-<p><a href="/home">첫 화면으로</a></p>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>블로그 - 한재경</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+  <link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+  <div class="shell">
+    <header class="site-head">
+      <a class="brand" href="/">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>한재경의 블로그</span>
+      </a>
+      <nav class="head-meta" aria-label="블로그 메뉴">
+        <a href="/">글 목록</a>
+        <a class="rss-badge" href="/rss.xml">RSS</a>
+      </nav>
+    </header>
+
+    <div class="blog-list-grid">
+      <aside class="blog-topics" aria-label="주제별 필터">
+        <div class="side-kicker" style="margin-bottom:12px">Topics</div>
+        <p class="muted" style="margin:0;font-size:12.5px">글을 추가하면 주제가 자동으로 모입니다.</p>
+      </aside>
+
+      <main>
+        <section class="blog-head-intro">
+          <h1>글 목록</h1>
+        </section>
+        <div class="empty-box">
+          <strong>작성된 글이 아직 없습니다.</strong>
+          
+        </div>
+      </main>
+    </div>
+
+    <footer class="site-foot">
+      <span>© 2027 한재경</span>
+      <div class="foot-links">
+        <a class="ext-link" href="https://github.com/lkasdfkadslkj" target="_blank" rel="noopener">GitHub ↗</a>
+          <a class="ext-link" href="mailto:hanjaekyung56@gmail.com">hanjaekyung56@gmail.com</a>
+      </div>
+    </footer>
+  </div>
+</body>
 </html>
